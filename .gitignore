@@ -1,4 +1,4 @@
-# 本地秘密：忽略规则不会阻止代理读取文件。
+# Local secrets. Git ignore rules do not restrict file access.
 .env
 .env.*
 !.env.example
@@ -8,21 +8,21 @@
 *.p12
 *.pfx
 
-# 本机代理配置与临时记录
+# Local agent settings and temporary records
 .codex/config.local.toml
 .claude/settings.local.json
 CLAUDE.local.md
 .local/
 /transcripts/
 
-# 系统与编辑器产物
+# System and editor files
 .DS_Store
 Thumbs.db
 Desktop.ini
 *.swp
 *.swo
 
-# 常见依赖、缓存与构建产物；按项目调整。
+# Common dependency, cache, local test, and build files
 node_modules/
 .venv/
 venv/
@@ -39,4 +39,5 @@ dist/
 build/
 *.log
 
-# 保留依赖锁文件、迁移和共享配置，不整体忽略 .github/ 或 .codex/。
+# Keep dependency locks, migrations, and shared settings in version control.
+# Keep shared files under .github/ and .codex/ visible to Git.

@@ -1,34 +1,34 @@
-# 任务：Teams 实时字幕终端第一版
+# Task: Teams live caption terminal reader
 
-真实会议的读取、滚动和重开后读字已核对，同一进程中的关开转换与独立重复仍待验收。
+Real meeting capture, scrolling, and capture after reopening were checked. Capturing multiple speakers with independent, identical phrases in the terminal remains a separate real-meeting check.
 
-## 目标与验收
+## Goal and acceptance
 
-- 支持当前 Windows 上的 Teams 桌面版。用户手动开启字幕，由正常终端入口实时输出原文。
-- [x] 在真实会议中读到持续的字幕，并将两个入口的输出与 Teams 快照逐条比对。
-- [x] 用户重新开启实时字幕后，两种入口恢复读取。
-- [ ] 测试会议中区分字幕开、关、重开和静默，并连续读取文字。
-- [ ] 从终端正常入口核对顺序、连续发言、独立重复、修订和滚动。
-- [x] 运行相关检查并更新使用说明。
+- Support the Windows Teams desktop client. The user turns on captions manually. The terminal continuously shows the original.
+- [x] Read live captions from a real meeting and compare both entry points with a Teams snapshot.
+- [x] Capture text again after the user reopens Teams live captions.
+- [ ] In the same terminal process, check on, off, reopen, silence, and continuous text in a real meeting.
+- [ ] Check multiple real speakers and independent repeated phrases. Local tests cover ordering, revisions, repeats, and scrolling.
+- [x] Run relevant checks and update the documentation.
 
-## 计划与授权
+## Plan and authorization
 
-| 部分 | 验收条件 | 状态 | 结果或阻碍 |
+| Part | Acceptance | Status | Result or blocker |
 | --- | --- | --- | --- |
-| 基线与准备 | 检查工作区，项目虚拟环境导入 `comtypes` 并建立 UIA 客户端。 | 已完成 | 当前终端与 Teams 位于同一 Windows 会话，Python 3.13.2 x64。`.venv` 已安装 `comtypes 1.5.0`，可创建 UIA 客户端并读取桌面根元素。 |
-| 可行性探测 | 从终端对照测试会议的字幕开关、静默和持续多句原文。 | 受阻 | 开启、静默和重开后读字已实测。200 秒连续监听内没有发生新的关开动作。 |
-| 第一版实现 | 从正常入口采集输出，处理字幕修订、重复发言、滚动和读取失败。 | 已完成 | 已适配真实会议的字幕工具栏和紧凑消息行。10 项测试通过。 |
-| 交付验证 | 从真实入口复跑核心流程，执行检查，更新使用说明与架构。 | 受阻 | 用户重开后，两种入口与稳定快照的 4 条字幕逐条相符，其中 `The test is ready.` 出现一次。连续监听内未收到第二条相同样例。 |
+| Baseline and setup | Inspect the workspace and connect to UIA through `comtypes`. | Complete | Python 3.13.2 x64, `comtypes 1.5.0`, and the same Windows login session as Teams. UIA could read the desktop root. |
+| Feasibility | Check caption state, silence, and continuous text. | Complete for observed cases | On, silence, and text after reopen worked. The terminal-only 200-second run saw no fresh off-to-on transition. The later [desktop audit](final-audit.md) exercised the same reader through a full transition. |
+| Terminal implementation | Handle revisions, repeats, scrolling, and read errors. | Complete | Adapted the real meeting toolbar and compact caption messages. The initial 10 local tests passed. |
+| Delivery verification | Run both entry points and update the docs. | Complete for observed cases | Both matched the same four rows after reopen. The specified sentence appeared once during that test. Multiple real speakers and independent repeats were not exercised. |
 
-- 用户确认采用推荐方案，授权安装已列出的项目本地依赖及本地开发与测试。第一版使用 `comtypes`。
+The user approved the named local dependencies, local development, and tests. The terminal uses `comtypes`.
 
-## 验证与交接
+## Verification and handoff
 
-| 检查 | 实际结果 |
+| Check | Actual result |
 | --- | --- |
-| `teams_captions.py` 和 `teams_captions.py --probe`，各另试 `--once` | 初次预检检测到 Teams 主窗口最小化。本轮复跑时，两种入口捕获了真实会议的连续字幕。稳定快照的 19 个行 ID 均不同，探测入口均报告发言人字段可用。 |
-| 用户重开实时字幕后再次运行两个入口 | 两种入口均报告开启并输出同一快照的 4 条字幕。探测入口的样例输出为 `[2; speaker available] The test is ready.`。 |
-| 本地 Windows UIA 测试窗体 | 两种入口通过真实 UIA 读取测试窗体。测试窗体的隐藏字幕节点仍在可访问性树中，修复后用可见性区分关闭和静默。输入 `Please move the review`，修订为 `Please move the review to Friday.`，独立重复后再滚动并关开字幕。读取结果保留原行号及独立发言的新行号，重开后收到 `The next test begins now.`。 |
-| 测试、编译和依赖检查 | 10 项测试通过，`compileall` 和 `pip check` 通过。执行方式见 [开发文档](../DEVELOPMENT.md#本轮验证结果)。 |
+| `teams_captions.py` and `teams_captions.py --probe`, including `--once` | Initial preflight found the main Teams window minimized. After joining a real meeting, both entry points captured live text. A stable snapshot had 19 distinct row IDs. Probe mode found speaker data on each row. |
+| User reopens Teams live captions | Both entry points reported on and matched four caption rows. Probe mode printed `[2; speaker available] The test is ready.`. |
+| Local Windows WPF test window | Both entry points read the fixture through UIA. Hidden caption nodes stayed in the tree, so the code uses visibility to distinguish off from silence. The test revised a sentence, said it again as a new row, scrolled, and toggled captions. The revision kept its row number. The independent repeat got a new row number. Reopen captured `The next test begins now.`. |
+| Tests, compilation, and dependencies | 10 tests, `compileall`, and `pip check` passed at the time. |
 
-- 剩余步骤是在真实测试会议中关闭实时字幕、重新开启，然后重复同一虚构句子两次，核查状态和两个独立输出。Computer Use 的会议窗口读取返回空可访问性树，测试期间未通过它更改字幕状态。
+The Computer Use accessibility tree for the live meeting window was empty during the earlier terminal test. The user handled the caption controls. See [verification results](../DEVELOPMENT.md#verification-results).

@@ -41,6 +41,7 @@ class Recording:
 @dataclass
 class CaptureUpdate:
     started: bool = False
+    joined: bool = False
     enable_window: int = 0
     rows: list[RecordedCaption] = field(default_factory=list)
     jobs: list[TranslationJob] = field(default_factory=list)
@@ -103,6 +104,7 @@ class MeetingRecorder:
             if self.window:
                 self.stop(now)
             self.window = snapshot.window
+            update.joined = True
             self.suppressed = False
             self.enable_decided = False
         if not self.active and not self.suppressed:
@@ -117,15 +119,15 @@ class MeetingRecorder:
             return update
 
         self.enable_decided = True
-        if self.paused:
-            self.segment += 1
-            self.paused = False
         for row_id, updated, caption in self.stream.accept(snapshot):
             if not self.active:
                 continue
             prior = self.active.entries.get(row_id)
             if updated and prior is None:
                 continue
+            if prior is None and self.paused:
+                self.segment += 1
+                self.paused = False
             row = RecordedCaption(
                 row_id, prior.segment if prior else self.segment, prior.language if prior else language,
                 caption.speaker, caption.text, prior.revision + 1 if prior else 1,

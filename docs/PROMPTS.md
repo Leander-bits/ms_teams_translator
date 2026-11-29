@@ -1,13 +1,28 @@
-# 给 AI 的项目提示词
+# Project prompts
 
-新项目从第 1 步开始，每轮复制一段，按需要替换方括号里的内容。项目已经能运行时，直接选接入服务、调整项目或修复问题。AI 会根据对话更新相关文档。
+For a new project, start with step 1 and replace the bracketed text. For a working project, use the prompts for service integration, iteration, or bug fixes. Use either language. Maintained repository files use English. Keep both language examples in this file.
 
-每轮结束前，AI 都要执行适合本轮的检查并告诉你结果。核对需求和方案，有代码改动就运行受影响的流程和测试。你可以按它给的步骤再试一遍。
+At the end of each round, ask the agent to run the checks that apply, report the actual outcomes, and give steps you can repeat.
 
-## 第 1 步：说清楚要做什么
+## 1. Describe the goal
+
+### English
 
 ```text
-我想做[工具或应用]，解决[什么问题]，给[谁]用，。
+I want to build [tool or app] for [people] to solve [problem].
+When a user [does something or provides an input], they should see [result].
+The first version includes [required behavior]. This round excludes [out-of-scope items].
+
+Read AGENTS.md and the existing project docs first. Record confirmed requirements
+in docs/PROJECT.md. If an essential question remains, explain what it affects.
+Mark the other open items as pending. Before this round ends, check whether the
+requirements have clear expected results and tell me the outcome.
+```
+
+### Chinese
+
+```text
+我想做[工具或应用]，解决[什么问题]，给[谁]用。
 比如，当用户[输入什么或做什么]，应该看到[什么结果]。
 第一版包含[必须做的事]。本次排除[暂时不用做的事]。
 
@@ -16,7 +31,23 @@
 这轮结束前，核对需求是否有明确的预期结果，并在对话中告诉我核对结果。
 ```
 
-## 第 2 步：选一个做法
+## 2. Choose an approach
+
+### English
+
+```text
+Read docs/PROJECT.md and suggest the best approach to build and maintain this.
+Explain the languages and tools, the user entry point, how the input flows
+through the system, and what the user gets.
+List new dependencies and why they are needed. If Python fits, say whether one file is enough.
+
+Record the plan, file responsibilities, and trade-offs in docs/ARCHITECTURE.md
+as pending approval. Walk through the examples from step 1. Tell me what would
+work and what is missing. Wait for my approval before installing dependencies
+or writing the implementation.
+```
+
+### Chinese
 
 ```text
 请根据 docs/PROJECT.md，推荐一种最优、以后也容易修改和维护的方案。
@@ -27,7 +58,30 @@
 等我确认方案后再安装新依赖和写实现。
 ```
 
-## 第 3 步：按方案做功能，并跑给我看
+## 3. Implement and verify the workflow
+
+### English
+
+```text
+I approve the plan from the previous round and authorize its named project-local
+dependencies, local development, and tests.
+Continue until the agreed first-version workflows accept input and produce the
+expected results through the normal user entry point.
+For complex work, first report the full plan and acceptance criteria for each
+part. Report all parts when a part starts or finishes, the plan changes, or a
+blocker appears. Keep the task record in sync.
+
+Before this round ends, run each core workflow through the normal entry point.
+Give the actual commands or steps, sample inputs, and outputs. Check the output
+structure and content, then run the relevant tests.
+Tell me what is implemented, how to repeat it, and which checks passed, failed,
+or did not run. Mark incomplete core workflows, explain what is blocking them,
+and finish the independent work.
+Record setup, use, and verification in docs/DEVELOPMENT.md. Update the related
+architecture, task record, and English README.md.
+```
+
+### Chinese
 
 ```text
 我确认采用你上一轮推荐的方案，授权安装方案明确列出的项目本地依赖，并进行本地开发和测试。
@@ -37,10 +91,33 @@
 这轮结束前，请从我实际会用的入口逐条跑通核心流程。给出你使用的命令或操作步骤、样例输入和实际输出，核对结果的结构与内容，再跑相关测试。
 请直接告诉我本轮实现了什么、我怎么复现、哪些检查通过、失败或未执行。
 核心流程未跑通时标明未完成、原因和继续所需的条件，先完成其余能做的部分。
-把启动、操作和验证方法写入 docs/DEVELOPMENT.md，并更新相关架构、任务记录和中英文 README。
+把启动、操作和验证方法写入 docs/DEVELOPMENT.md，并更新相关架构、任务记录和英文 README.md。
 ```
 
-## 需要时：接入真实服务
+## 4. Connect a real service when needed
+
+### English
+
+```text
+I want to connect the real [service]. I already have a .env file with [parameters].
+Check the service's official documentation first. List what each item is for,
+whether it is required, how to get or configure it, who will do it, and what
+is still missing.
+
+- List accounts, projects, test environments, features to enable, and permissions.
+- Give endpoints, versions, resource IDs or models, and any required callback URL.
+- Explain authentication, environment variable names, and where to create and
+  store credentials. Provide a secret-free .env.example with safe setup steps.
+- List the test data, targeted resources, possible costs, and external writes.
+
+Finish work within the current authorization. Explain what each missing item blocks.
+Before this round ends, run the workflow with a local mock or an approved test
+environment. Report what was verified and what remains. Mark the real integration
+as pending if only a mock ran. Paid calls, real sending, and production access or
+writes need explicit authorization.
+```
+
+### Chinese
 
 ```text
 我要接入真实的[服务名称]。目前已经存在.env环境，其中包含[参数]。
@@ -58,7 +135,23 @@
 付费调用、真实发送、生产访问或写入需要明确授权。
 ```
 
-## 继续迭代：调整细节、加功能或整理代码
+## 5. Iterate on a working project
+
+### English
+
+```text
+I want to [adjust a detail, add a feature, or clean up code] in [page, feature, or file].
+Current behavior is [behavior]. Expected behavior is [target]. Preserve [existing behavior or interface].
+For example, when I [perform an action or enter an input], I expect [result].
+For cleanup, specify which part is hard to read and preserve external behavior.
+
+Inspect the implementation and tests first. Make the smallest complete change.
+Before this round ends, run the example and check related existing behavior.
+Tell me what changed, how to repeat it, the actual results, and what was not
+verified. Update the affected docs.
+```
+
+### Chinese
 
 ```text
 这次我想[调整细节、增加功能或整理代码]，涉及[页面、功能或文件]。
@@ -71,7 +164,21 @@
 怎么复现、实际结果和未验证项。同步更新受影响的文档。
 ```
 
-## 遇到问题：复现并修复
+## 6. Reproduce and fix a problem
+
+### English
+
+```text
+In [environment] I ran [command or action]. I expected [result] and got [actual result].
+
+Try to reproduce the issue, find its cause, and fix it. If a test can reproduce
+the issue, add a regression test that catches it.
+Before this round ends, repeat the original steps and check related behavior.
+Report the cause, the fix, the steps you ran, and what remains unverified.
+Update the relevant docs.
+```
+
+### Chinese
 
 ```text
 我在[运行环境]执行了[操作或命令]，预期应该是：[应该发生什么]，实际却是：[发生了什么]。
@@ -80,4 +187,4 @@
 这轮结束前，用原步骤再试一次，并检查受影响的功能。告诉我原因、修复结果、实际运行过的步骤和仍待验证的部分，并更新相关文档。
 ```
 
-上传和发布的操作说明见 [GitHub 指南](GITHUB.md)。
+See the [GitHub guide](GITHUB.md) for upload and publishing steps.

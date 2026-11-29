@@ -1,36 +1,36 @@
-# 任务：Teams 双语字幕桌面版
+# Task: Teams bilingual companion window
 
-状态为已实现并通过真实测试会议的自动开启、录制、离线翻译和离会归档。
+The real Teams test covered automatic caption activation, recording, offline translation, and saving on leave.
 
-## 目标与验收
+## Goal and acceptance
 
-- Windows Teams 桌面版自动进入录制，另有手动开始、停止和录制状态。左栏支持语言和保存目录，右栏显示发言人、原文和中文。
-- [x] 用同一离线模型运行英语和德语样例。
-- [x] 从桌面入口接收字幕，检查修订、停止和 UTF-8 TXT 内的原文及译文。
-- [x] 通过原有终端测试，核查界面和实际 Teams 测试条件。
-- [x] 从真实 Teams 字幕关闭状态启动桌面版，确认应用自动打开字幕并进入录制。
-- [x] 在真实 Teams 测试会议中离会，由应用自动保存并核对双语内容。
+- Automatic recording for the Windows Teams desktop client, with manual start and stop, and a visible recording state.
+- English or German and save folder on the left. Speaker, original, and Chinese below it on the right.
+- [x] Run English and German through the same offline model.
+- [x] Read captions through the desktop entry point and check revisions, stopping, and both languages in a UTF-8 TXT.
+- [x] Run the terminal tests and check the interface and real Teams workflow.
+- [x] Start from a real meeting with captions off. Verify that the companion turns them on and starts recording.
+- [x] Leave a real test meeting and check the automatically saved bilingual rows.
 
-## 计划与授权
+## Plan and authorization
 
-| 部分 | 验收条件 | 状态 | 结果或阻碍 |
+| Part | Acceptance | Status | Result |
 | --- | --- | --- | --- |
-| 采集和模型环境 | 核对原入口、模型来源和本机依赖。 | 已完成 | 终端基线、桌面依赖和 CPU INT8 已验证。同一上游修订的预转换权重及官方 tokenizer 已安装并通过校验。 |
-| 会话、翻译与归档 | 对应发言人、原文和中文，处理修订、续录、结束和保存失败。 | 已完成 | 会话、离线工作线程和 TXT 写入函数已实现，录制逻辑的 13 项相关测试通过。真实模型推理纳入联调。 |
-| 桌面界面 | 语言、目录、按钮、录制状态和滚动双语字幕可用。 | 已完成 | 在窗口中核对双栏布局，合成字幕联调通过自动录制、语言切换、目录选择、手动开始和停止以及 TXT 输出。 |
-| 联调与文档 | 运行模型与桌面入口，核查输出并更新文档。 | 已完成 | 英语和德语模型通过。真实会议分别验证了自动开启、手动停止写入和离会自动写入。 |
+| Capture and model environment | Check the terminal baseline, approved model, and local dependencies. | Complete | The base checks and CPU INT8 support passed. The preconverted weights and official tokenizer were checked. |
+| Session and archive | Match speakers, originals, and translations. Handle revisions, resume, exit, and save failures. | Complete | Session logic, the model worker, and the TXT writer were implemented. The local suite had 13 passing tests at this stage. |
+| Desktop interface | Language, folder, manual control, recording state, and scrolling bilingual captions. | Complete | A synthetic caption fixture checked layout, automatic and manual recording, language and folder selection, and TXT output. |
+| Integration and docs | Run the real model and desktop entry point, check output, and update the docs. | Complete | English and German inference, real auto-enable, manual save, and automatic save on leave passed. |
 
-- 继续使用已确认的 Windows、Tkinter、CTranslate2 和本地 M2M100 方案。已授权的项目依赖安装在 `.venv`，模型存放在被 Git 忽略的 `.local`。
+The user approved the Windows, Tkinter, CTranslate2, and local M2M100 plan. The project keeps dependencies in `.venv` and model data in `.local`.
 
-## 验证与交接
+## Verification and handoff
 
-| 验证 | 环境与前提 | 结果 |
+| Check | Environment and prerequisites | Actual result |
 | --- | --- | --- |
-| 从 `teams_captions.py --desktop` 进入实际录制 | Windows 桌面测试会议，Teams 已启用字幕，离线模型 | 自动进入录制。1 条原文和中文显示在窗口，停止后两者写入同一 TXT。 |
-| 从 `teams_captions.py --desktop` 验证自动开启字幕 | 同一真实测试会议，用户隐藏字幕后独立探测为关闭 | 应用自动打开 Teams 字幕，状态从等待实时字幕变为正在录制。离会前捕获的 11 条都已翻译。 |
-| 从等待会议开始复测真实离会 | `--desktop` 正常入口，用户重新入会、发言并离开 | 应用自动打开字幕，离会后自动停止并输出一个用于核对的 TXT。文件中的 6 组发言人、原文和译文均匹配内存记录。 |
-| 桌面窗口用两种语言和虚构发言人 | 实际 Tkinter 窗口与真实离线模型 | 中文按行对应，目录选择、手动开始和停止、文件字段均通过。 |
-| `unittest discover -s tests -v`、`compileall`、`pip check` | 项目虚拟环境 | 13 项测试、编译和依赖检查通过。 |
+| `teams_captions.py --desktop` recording | Windows Teams test meeting with captions already on and the local model present | The app entered recording, translated one real row, and saved the original and Chinese in the same TXT on stop. |
+| Automated caption activation | The user hid captions in the real test meeting, then state was probed independently | The app entered recording after enabling captions. All 11 rows captured before leaving had translations. |
+| Real leave after joining again | Normal desktop entry point. The user joined, spoke, and left. | The app enabled captions, stopped after leave, and wrote a TXT with six matching speaker, original, and translation groups. |
+| Offline model and desktop fixture | Real model in a Tkinter window with synthetic English and German input | Each Chinese line matched its row. Folder selection, manual start and stop, and the saved structure passed. |
+| Local checks | Project virtual environment | 13 tests, compilation, and dependency checks passed. |
 
-- 启动、样例输出及模型来源见 [开发文档](../DEVELOPMENT.md#桌面版联调结果)。
-- 第一次观察器在离会确认期内到时退出。调整后真实离会写入与逐条匹配通过。管道将测试命令里的中文标题字面量替换为问号，中文标题从归档回归测试独立核对。
+The initial observer ended during the grace period after leave. A repeat verified actual auto-save. PowerShell replaced Chinese title literals in the test command with question marks. The archive test checked the titles separately. The [final audit](final-audit.md) later verified English headings and real pause/resume. See the [development guide](../DEVELOPMENT.md#verification-results) for setup, model sources, and results.

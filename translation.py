@@ -8,13 +8,13 @@ from threading import Condition, Thread
 
 
 MODEL_DIR = Path(__file__).resolve().parent / ".local" / "models" / "m2m100_418m-int8"
-SOURCE_LANGUAGES = {"英语": "en", "德语": "de"}
+SOURCE_LANGUAGES = {"English": "en", "German": "de"}
 
 
 class LocalTranslator:
     def __init__(self, model_dir: Path = MODEL_DIR):
         if not (model_dir / "model.bin").is_file():
-            raise FileNotFoundError("离线模型未准备，请按开发文档运行模型准备命令。")
+            raise FileNotFoundError("The offline model is missing. Follow the model setup steps in docs/DEVELOPMENT.md.")
         import ctranslate2
         from transformers import M2M100Tokenizer
 
@@ -35,7 +35,7 @@ class LocalTranslator:
             self.tokenizer.convert_tokens_to_ids(hypothesis), skip_special_tokens=True,
         ).strip()
         if not translated:
-            raise ValueError("离线模型返回了空译文。")
+            raise ValueError("The offline model returned an empty translation.")
         return translated
 
 
@@ -88,9 +88,9 @@ class TranslationWorker:
             translator = LocalTranslator(self.model_dir)
         except (ImportError, OSError, RuntimeError, ValueError) as problem:
             error = str(problem)
-            self.events.put(ModelStatus(f"离线翻译不可用：{error}", error=True))
+            self.events.put(ModelStatus(f"Offline translation is unavailable. {error}", error=True))
         else:
-            self.events.put(ModelStatus("本地模型已就绪"))
+            self.events.put(ModelStatus("Local model ready"))
 
         while True:
             with self.condition:

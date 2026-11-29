@@ -1,20 +1,22 @@
-# 上传与复用
+# Upload and reuse
 
-文档由 AI 维护，上传动作需要你的明确授权。账号登录、创建凭证或网页上的确认可能仍需你操作，不需要手工修改 Markdown。
+The agent maintains the documentation. Uploading requires explicit authorization. You may still need to sign in, create credentials, or confirm a web action.
 
-## 上传模板
+## Upload a template
 
-在 GitHub 创建空仓库，不额外生成 README、许可证或 .gitignore。然后可以把下面的提示词交给 AI：
+Create an empty repository on GitHub without generating a README, license, or Git ignore file. Give the agent a prompt such as the one below.
 
 ```text
-请将当前模板上传到我的仓库：[准确仓库地址]，目标分支：[分支名]。
-我授权检查本地状态、暂存并提交本次模板变更、配置该目标 remote，并推送到指定分支。
-先检查两份规则一致、文档链接、差异和敏感信息；保留已有修改及历史。
-已有 Git 仓库不要重复初始化，不覆盖未知 remote，不强制推送。
-遇到需要我登录或操作网页的部分，说明具体步骤。
+Upload the current template to my repository [exact URL], branch [branch].
+I authorize checking local state, staging and committing these changes,
+setting the named remote, and pushing to the given branch.
+First check that the rules match, links resolve, and the diff contains no sensitive data.
+Preserve existing changes and history. Reuse an existing Git repository.
+Do not overwrite an unknown remote or force-push.
+Tell me exactly what I need to do if a login or web action is required.
 ```
 
-如需自行执行，在检查差异后使用以下 Git 命令；用实际地址替换占位内容。已存在的仓库或 remote 跳过对应步骤。
+To do this yourself, inspect the diff and replace the example URL. Skip initialization and remote setup for a repository that already has them.
 
 ```powershell
 git init -b main
@@ -27,13 +29,13 @@ git remote -v
 git push -u origin main
 ```
 
-Git 提示缺少提交身份时，在本仓库设置实际姓名与提交邮箱。按认证提示登录，不把令牌放进命令、URL 或文件；远端不为空或 remote 已存在时先检查原因。
+If Git asks for an identity, set your name and commit email in this repository. Follow the sign-in prompt and keep tokens out of commands, URLs, and files. If the remote has existing content, or an `origin` is already set, inspect it before pushing.
 
-推送后在仓库 `Settings → General` 勾选 `Template repository`。在 `Actions` 查看规则一致性检查；若需要阻止未通过的合并，另行配置 rulesets 或分支保护。
+After the push, go to **Settings → General** and enable **Template repository** if this is meant to be reused as a template. Review the rule check in **Actions**. Configure a ruleset or branch protection separately if a passing check should block merges.
 
-## 用于新项目
+## Use the template for a new project
 
-推荐在模板仓库选择 `Use this template → Create a new repository`，再 clone 新项目：
+Choose **Use this template → Create a new repository** on GitHub, then clone the new repository.
 
 ```powershell
 git clone https://github.com/YOUR_USERNAME/my-project.git
@@ -41,8 +43,8 @@ Set-Location my-project
 git remote -v
 ```
 
-也可直接 clone 模板到新目录，在该目录把 `origin` 改名为 `template`，为新项目创建空仓库，再添加新的 `origin`。这样保留模板历史；推送前核对目标，不删除 .git 或强制改写历史。
+You can also clone the template into a new folder, rename the original remote to `template`, and add a new `origin`. This preserves the template history. Check the destination before pushing. Keep the existing `.git` directory and history.
 
-创建后从 [分步提示词](PROMPTS.md) 开始，让 AI 根据需求更新代码和文档。模板后续变更不会自动同步到已有项目。
+Start with the [step-by-step prompts](PROMPTS.md). The agent updates code and documentation as the project grows. Changes to the template do not automatically reach projects created from it.
 
-操作依据见 [GitHub 官方本地上传指南](https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github)、[创建模板仓库](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-template-repository)及[从模板创建仓库](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template)。
+See GitHub's guides for [uploading local code](https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github), [creating a template repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-template-repository), and [using a template](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).

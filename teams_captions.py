@@ -23,17 +23,18 @@ METADATA = re.compile(r"(?:caption)?(?:timestamp|avatar|badge)")
 PANE_ROLES = {"Custom", "Document", "Group", "List", "Pane"}
 LEAVE_LABELS = {
     "leave", "leave call", "leave meeting", "hang up", "verlassen",
-    "besprechung verlassen", "anruf beenden", "离开", "离开会议", "挂断",
+    "besprechung verlassen", "anruf beenden", "\u79bb\u5f00", "\u79bb\u5f00\u4f1a\u8bae", "\u6302\u65ad",
 }
-LIVE_CAPTION_LABELS = {"live captions", "closed captions", "liveuntertitel", "实时字幕", "即時字幕"}
-PANE_LABELS = LIVE_CAPTION_LABELS | {"captions", "untertitel", "字幕"}
+# Escaped labels match Chinese Teams controls. They are never shown as application labels.
+LIVE_CAPTION_LABELS = {"live captions", "closed captions", "liveuntertitel", "\u5b9e\u65f6\u5b57\u5e55", "\u5373\u6642\u5b57\u5e55"}
+PANE_LABELS = LIVE_CAPTION_LABELS | {"captions", "untertitel", "\u5b57\u5e55"}
 SHOW_LABELS = {
     "show live captions", "turn on live captions", "turn on captions",
-    "liveuntertitel anzeigen", "liveuntertitel aktivieren", "显示实时字幕", "打开实时字幕",
+    "liveuntertitel anzeigen", "liveuntertitel aktivieren", "\u663e\u793a\u5b9e\u65f6\u5b57\u5e55", "\u6253\u5f00\u5b9e\u65f6\u5b57\u5e55",
 }
 HIDE_LABELS = {
     "hide live captions", "turn off live captions", "turn off captions",
-    "liveuntertitel ausblenden", "liveuntertitel deaktivieren", "隐藏实时字幕", "关闭实时字幕",
+    "liveuntertitel ausblenden", "liveuntertitel deaktivieren", "\u9690\u85cf\u5b9e\u65f6\u5b57\u5e55", "\u5173\u95ed\u5b9e\u65f6\u5b57\u5e55",
 }
 CONTROL_ROLES = {"Button", "CheckBox", "MenuItem"}
 TEAMS_CAPTION_TOOLBAR_BUTTON = "closed-captions-button"
