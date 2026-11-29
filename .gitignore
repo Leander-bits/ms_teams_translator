@@ -37,6 +37,7 @@ tests/
 coverage/
 dist/
 build/
+docs/tasks/
 *.log
 
 # Keep dependency locks, migrations, and shared settings in version control.
