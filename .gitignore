@@ -13,6 +13,7 @@
 .claude/settings.local.json
 CLAUDE.local.md
 .local/
+/transcripts/
 
 # 系统与编辑器产物
 .DS_Store
@@ -26,6 +27,7 @@ node_modules/
 .venv/
 venv/
 __pycache__/
+tests/
 *.py[cod]
 .pytest_cache/
 .mypy_cache/

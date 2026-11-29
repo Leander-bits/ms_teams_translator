@@ -1,10 +1,36 @@
-# Agentic Coding Project Template
+# Teams Live Caption Translator
 
 [简体中文](README.md) | English
 
 ## Introduction
 
-A shared project template for Codex and GitHub Copilot, covering development rules, code organization, verification, and authorization. Describe requirements and confirm decisions in chat; AI writes the code and maintains the relevant documentation.
+**The target is the Microsoft Teams desktop app on Windows only.** Read live captions in the terminal or view speakers, original captions, and on-device Chinese translations in the desktop app. The desktop app saves a bilingual TXT file when recording ends.
+
+The terminal client has captured live captions in a real Teams test meeting. See the [verification results](docs/DEVELOPMENT.md#本轮验证结果) and [architecture](docs/ARCHITECTURE.md).
+
+## Run the bilingual desktop app
+
+Install the desktop dependencies and prepare the offline model once using the [development guide](docs/DEVELOPMENT.md#桌面版安装与启动). Launch the app with the command below.
+
+```powershell
+.\.venv\Scripts\python.exe teams_captions.py --desktop
+```
+
+Select English or German and a destination in the sidebar. Meeting detection starts recording automatically, and the caption pane shows the speaker, original, and Chinese translation. You can also start or stop recording manually. Stopping or leaving the meeting saves a TXT file. The default destination is `transcripts/`.
+
+## Run the terminal client
+
+Open PowerShell at the repository root and run these commands with Python 3.13.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe teams_captions.py
+```
+
+Join a test meeting in the Teams desktop app. Keep the meeting window visible and turn on live captions manually. The terminal displays the original text. Press `Ctrl+C` to stop. Add `--probe` to show caption numbers and whether the speaker field is available. See the [development guide](docs/DEVELOPMENT.md) for detailed steps and current verification results.
+
+The project uses shared development rules for Codex and GitHub Copilot, covering code organization, verification, and authorization. Describe requirements and confirm decisions in chat. AI maintains the code and relevant documentation.
 
 General rules support different technology stacks. Python projects also use workflow functions, prohibit nested function definitions, define a `main()` entry point, and split files according to complexity. Both tools share one core rule source; a script generates the Copilot copy.
 
@@ -35,4 +61,4 @@ Use the Chinese [step-by-step prompts](docs/PROMPTS.md) to start and iterate. Se
     └── REFERENCES.md                # Sources and design choices
 ```
 
-No application layout or stack is preselected. AI chooses a single-file or multi-file structure during implementation and creates `docs/tasks/` when task records are needed. Documentation other than this English README remains in Chinese.
+`teams_captions.py` is the first version's entry point. Dependencies are listed in `requirements.txt`, and tests are under `tests/`. See the [task record](docs/tasks/teams-caption-cli.md) for implementation and verification status. The other project documentation is in Chinese.
